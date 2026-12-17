@@ -1,0 +1,9 @@
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/clinic}
+    username: ${DB_USER:clinic}
+    password: ${DB_PASSWORD}      #
+  jpa:
+    hibernate:
+      ddl-auto: update            # for learning only
+    show-sql: false
