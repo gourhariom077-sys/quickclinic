@@ -1,5 +1,7 @@
 package com.springcorex.clinic.doctor;
 
+import com.springcorex.clinic.aop.Audited;
+import com.springcorex.clinic.aop.LogExecutionTime;
 import com.springcorex.clinic.doctor.Doctor;
 import com.springcorex.clinic.doctor.DoctorCreateRequest;
 import com.springcorex.clinic.doctor.DoctorRepository;
@@ -27,7 +29,7 @@ public class DoctorService {
         this.users = users;
         this.encoder = encoder;
     }
-
+    @Audited("DOCTOR_CREATE")
     @Transactional
     public DoctorResponse create(DoctorCreateRequest r) {
         if (users.findByEmail(r.email()).isPresent()) {
@@ -47,6 +49,7 @@ public class DoctorService {
         return toResponse(doctors.save(d));
     }
 
+    @LogExecutionTime
     @Transactional(readOnly = true)
     public List<DoctorResponse> list(String specialization) {
         List<Doctor> found = (specialization == null || specialization.isBlank())
@@ -58,6 +61,7 @@ public class DoctorService {
     @Transactional(readOnly = true)
     public DoctorResponse get(Long id) { return toResponse(find(id)); }
 
+    @Audited("DOCTOR_UPDATE")
     @Transactional
     public DoctorResponse update(Long id, DoctorUpdateRequest r) {
         Doctor d = find(id);
@@ -66,6 +70,7 @@ public class DoctorService {
         return toResponse(d);          // transaction खत्म होते ही बदलाव अपने आप save
     }
 
+    @Audited("DOCTOR_DELETE")
     @Transactional
     public void delete(Long id) {
         Doctor d = find(id);

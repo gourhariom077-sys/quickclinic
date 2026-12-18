@@ -1,5 +1,7 @@
 package com.springcorex.clinic.slot;
 
+import com.springcorex.clinic.aop.Audited;
+import com.springcorex.clinic.aop.LogExecutionTime;
 import com.springcorex.clinic.doctor.Doctor;
 import com.springcorex.clinic.doctor.DoctorService;
 import com.springcorex.clinic.web.BadRequestException;
@@ -22,6 +24,7 @@ public class SlotService {
         this.doctorService = doctorService;
     }
 
+    @Audited("SLOT_PUBLISH")
     @Transactional
     public SlotResponse publish(Long doctorId, SlotRequest request) {
 
@@ -41,6 +44,7 @@ public class SlotService {
         return toResponse(slots.save(s));
     }
 
+    @LogExecutionTime
     @Transactional(readOnly = true)
     public List<SlotResponse> listForDay(Long doctorId, LocalDate date) {
         doctorService.find(doctorId);
