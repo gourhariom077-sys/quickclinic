@@ -9,6 +9,7 @@ import com.springcorex.clinic.security.AppUserRepository;
 import com.springcorex.clinic.security.Role;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Profile;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -18,18 +19,20 @@ public class DataSeeder implements CommandLineRunner {
     private final AppUserRepository users;
     private final DoctorRepository doctors;
     private final PatientRepository patients;
+    private final PasswordEncoder encoder;
 
-    public DataSeeder(AppUserRepository users, DoctorRepository doctors, PatientRepository patients) {
+    public DataSeeder(AppUserRepository users, DoctorRepository doctors, PatientRepository patients, PasswordEncoder encoder, PasswordEncoder encoder1) {
         this.users = users;
         this.doctors = doctors;
         this.patients = patients;
+        this.encoder = encoder;
     }
 
     @Override
     public void run(String... args)  {
         if(doctors.count() > 0) return;
 
-        addDoctor("neha@clinic.com", "Dr. Neha", "Dermitology");
+        addDoctor("neha@clinic.com", "Dr. Neha", "Dermatology");
         addDoctor("amit@clinic.com", "Dr. Amit", "General physician");
 
 
@@ -50,7 +53,7 @@ public class DataSeeder implements CommandLineRunner {
     private AppUser saveUser(String email, Role role) {
         AppUser u = new AppUser();
         u.setEmail(email);
-        u.setPassword("change your password");
+        u.setPassword(encoder.encode("change your password"));
         u.setRole(role);
         u.setEnabled(true);
         return users.save(u);
