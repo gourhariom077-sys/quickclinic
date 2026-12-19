@@ -6,6 +6,11 @@ import com.springcorex.clinic.doctor.Doctor;
 import com.springcorex.clinic.doctor.DoctorService;
 import com.springcorex.clinic.web.BadRequestException;
 import com.springcorex.clinic.web.ConflictException;
+import com.springcorex.clinic.web.PageResponse;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.stereotype.Service;
 
@@ -46,11 +51,13 @@ public class SlotService {
 
     @LogExecutionTime
     @Transactional(readOnly = true)
-    public List<SlotResponse> listForDay(Long doctorId, LocalDate date) {
+    public PageResponse<SlotResponse> searchFree(Long doctorId, LocalDate date, int page, int size) {
         doctorService.find(doctorId);
-        LocalDateTime dayStart = date.atStartOfDay();
-        return slots.findForDay(doctorId, dayStart, dayStart.plusDays(1))
-                .stream().map(this::toResponse).toList();
+        Pageable pageable = PageRequest.of(
+                Math.max(page, 0), Math.min(Math.max(size, 1), 50), Sort.by("startTime"));
+        Page<Slot> result = slots.findByDay(
+                doctorId, SlotStatus.FREE, date.atStartOfDay(), date.plusDays(1).atStartOfDay(), pageable);
+        return PageResponse.of(result.map(SlotResponse::from));
     }
 
     private SlotResponse toResponse(Slot s) {

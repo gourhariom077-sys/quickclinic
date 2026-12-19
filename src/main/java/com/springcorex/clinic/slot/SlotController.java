@@ -1,5 +1,6 @@
 package com.springcorex.clinic.slot;
 
+import com.springcorex.clinic.web.PageResponse;
 import jakarta.validation.Valid;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
@@ -28,8 +29,10 @@ public class SlotController {
     }
 
     @GetMapping
-    public List<SlotResponse> day(@PathVariable Long doctorId,
-                                  @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
-        return service.listForDay(doctorId, date);
+    public PageResponse<SlotResponse> search(@PathVariable Long doctorId,
+                                             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
+                                             @RequestParam(defaultValue = "0") int page,
+                                             @RequestParam(defaultValue = "10") int size) {
+        return service.searchFree(doctorId, date, page, size);
     }
 }
