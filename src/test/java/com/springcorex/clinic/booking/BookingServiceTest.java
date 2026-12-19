@@ -30,11 +30,14 @@ class BookingServiceTest {
     private static final LocalDateTime BASE = LocalDateTime.of(2030, 1, 1, 0, 0);
     private static final AtomicInteger COUNTER = new AtomicInteger();
 
-    @Autowired BookingService bookingService;
+    @Autowired
+    BookingService bookingService;
     @Autowired SlotService slotService;
     @Autowired SlotRepository slots;
-    @Autowired BookingRepository bookings;
-    @Autowired DoctorRepository doctors;
+    @Autowired
+    BookingRepository bookings;
+    @Autowired
+    DoctorRepository doctors;
     @Autowired PatientRepository patients;
 
     private Long doctorId() {
