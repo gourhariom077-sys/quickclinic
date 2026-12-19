@@ -69,6 +69,30 @@ public class BookingService {
         return toResponse(bookings.saveAndFlush(b));
     }
 
+    @Audited("BOOKING_CANCEL")
+    @Transactional
+    public void cancel(Long bookingId) {
+        Booking b = bookings.findById(bookingId)
+                .orElseThrow(() -> new NotFoundException("Booking not found: " + bookingId));
+
+        if (b.getStatus() == BookingStatus.CANCELLED) {
+            return;
+        }
+        if (b.getStatus() == BookingStatus.DONE) {
+            throw new ConflictException("Completed booking cannot be cancelled");
+        }
+
+        // All changes in single transaction
+        b.setStatus(BookingStatus.CANCELLED);
+        b.setActiveSlotId(null);
+        Slot slot = b.getSlot();
+        slot.setStatus(SlotStatus.FREE);
+
+        slots.saveAndFlush(slot);
+        bookings.saveAndFlush(b);
+    }
+
+
     private BookingResponse toResponse(Booking b) {
         Slot s = b.getSlot();
         return new BookingResponse(b.getId(), s.getId(), s.getDoctor().getName(),

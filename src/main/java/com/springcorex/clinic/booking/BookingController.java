@@ -23,4 +23,10 @@ public class BookingController {
         BookingResponse b = service.create(request, idempotencyKey);
         return ResponseEntity.created(URI.create("/bookings/" + b.id())).body(b);
     }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> cancel(@PathVariable Long id) {
+        service.cancel(id);
+        return ResponseEntity.noContent().build();
+    }
 }
